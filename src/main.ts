@@ -1,99 +1,74 @@
-import {App, Editor, MarkdownView, Modal, Notice, Plugin} from 'obsidian';
-import {DEFAULT_SETTINGS, MyPluginSettings, SampleSettingTab} from "./settings";
+import { App, Notice, Plugin, TFile, moment, Modal, ButtonComponent, TextComponent } from "obsidian";
 
-// Remember to rename these classes and interfaces!
+export default class DatedNotePlugin extends Plugin {
+  async onload() {
+    this.addCommand({
+      id: "create-dated-note-today",
+      name: "Create dated note (today)",
+      callback: () => this.createDatedNoteFor(new Date())
+    });
 
-export default class MyPlugin extends Plugin {
-	settings: MyPluginSettings;
+    this.addCommand({
+      id: "create-dated-note-pick-date",
+      name: "Create dated note (pick date)",
+      callback: () => this.openDatePicker()
+    });
+  }
 
-	async onload() {
-		await this.loadSettings();
+  private formatDate(date: Date): string {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, "0");
+    const d = String(date.getDate()).padStart(2, "0");
+    const weekday = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][date.getDay()];
+    return `${y}-${m}-${d}-${weekday}`;
+  }
 
-		// This creates an icon in the left ribbon.
-		this.addRibbonIcon('dice', 'Sample', (evt: MouseEvent) => {
-			// Called when the user clicks the icon.
-			new Notice('This is a notice!');
-		});
+  private async createDatedNoteFor(date: Date) {
+    const filename = this.formatDate(date) + ".md";
+    const heading = "# " + this.formatDate(date) + "\n\n";
 
-		// This adds a status bar item to the bottom of the app. Does not work on mobile apps.
-		const statusBarItemEl = this.addStatusBarItem();
-		statusBarItemEl.setText('Status bar text');
+    const existing = this.app.vault.getAbstractFileByPath(filename);
+    if (!existing) {
+      const file = await this.app.vault.create(filename, heading);
+      await this.app.workspace.getLeaf().openFile(file as TFile);
+    } else {
+      await this.app.workspace.getLeaf().openFile(existing as TFile);
+    }
+  }
 
-		// This adds a simple command that can be triggered anywhere
-		this.addCommand({
-			id: 'open-modal-simple',
-			name: 'Open modal (simple)',
-			callback: () => {
-				new SampleModal(this.app).open();
-			}
-		});
-		// This adds an editor command that can perform some operation on the current editor instance
-		this.addCommand({
-			id: 'replace-selected',
-			name: 'Replace selected content',
-			editorCallback: (editor: Editor, view: MarkdownView) => {
-				editor.replaceSelection('Sample editor command');
-			}
-		});
-		// This adds a complex command that can check whether the current state of the app allows execution of the command
-		this.addCommand({
-			id: 'open-modal-complex',
-			name: 'Open modal (complex)',
-			checkCallback: (checking: boolean) => {
-				// Conditions to check
-				const markdownView = this.app.workspace.getActiveViewOfType(MarkdownView);
-				if (markdownView) {
-					// If checking is true, we're simply "checking" if the command can be run.
-					// If checking is false, then we want to actually perform the operation.
-					if (!checking) {
-						new SampleModal(this.app).open();
-					}
-
-					// This command will only show up in Command Palette when the check function returns true
-					return true;
-				}
-				return false;
-			}
-		});
-
-		// This adds a settings tab so the user can configure various aspects of the plugin
-		this.addSettingTab(new SampleSettingTab(this.app, this));
-
-		// If the plugin hooks up any global DOM events (on parts of the app that doesn't belong to this plugin)
-		// Using this function will automatically remove the event listener when this plugin is disabled.
-		this.registerDomEvent(document, 'click', (evt: MouseEvent) => {
-			new Notice("Click");
-		});
-
-		// When registering intervals, this function will automatically clear the interval when the plugin is disabled.
-		this.registerInterval(window.setInterval(() => console.log('setInterval'), 5 * 60 * 1000));
-
-	}
-
-	onunload() {
-	}
-
-	async loadSettings() {
-		this.settings = Object.assign({}, DEFAULT_SETTINGS, await this.loadData() as Partial<MyPluginSettings>);
-	}
-
-	async saveSettings() {
-		await this.saveData(this.settings);
-	}
+  private openDatePicker() {
+    new DatePromptModal(this.app, (date) => {
+      if (date) this.createDatedNoteFor(date);
+    }).open();
+  }
 }
 
-class SampleModal extends Modal {
-	constructor(app: App) {
-		super(app);
-	}
+class DatePromptModal extends Modal {
+  private onSubmit: (date: Date | null) => void;
 
-	onOpen() {
-		let {contentEl} = this;
-		contentEl.setText('Woah!');
-	}
+  constructor(app: App, onSubmit: (date: Date | null) => void) {
+    super(app);
+    this.onSubmit = onSubmit;
+  }
 
-	onClose() {
-		const {contentEl} = this;
-		contentEl.empty();
-	}
+  onOpen() {
+    const { contentEl } = this;
+    contentEl.createEl("h2", { text: "Pick a date" });
+
+    const input = new TextComponent(contentEl);
+    input.inputEl.type = "date"; // uses native date picker on desktop + mobile
+    input.inputEl.valueAsDate = new Date();
+
+    const button = new ButtonComponent(contentEl);
+    button.setButtonText("Create");
+    button.onClick(() => {
+      const value = input.inputEl.valueAsDate;
+      this.onSubmit(value ?? null);
+      this.close();
+    });
+  }
+
+  onClose() {
+    this.contentEl.empty();
+  }
 }

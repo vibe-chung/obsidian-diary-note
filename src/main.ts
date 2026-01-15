@@ -68,16 +68,7 @@ class DatePromptModal extends Modal {
   onOpen() {
     const { contentEl } = this;
     contentEl.empty();
-
-    // Modal container styling
-    contentEl.style.display = "flex";
-    contentEl.style.flexDirection = "column";
-    contentEl.style.alignItems = "center";
-    contentEl.style.justifyContent = "center";
-    contentEl.style.padding = "2em 1em";
-    contentEl.style.minWidth = "220px";
-    contentEl.style.maxWidth = "90vw";
-    contentEl.style.boxSizing = "border-box";
+    contentEl.addClass("dated-note-modal");
 
     // Title
     const title = contentEl.createEl("div", { text: "Pick a date" });
@@ -86,18 +77,23 @@ class DatePromptModal extends Modal {
     title.style.marginBottom = "1.2em";
     title.style.textAlign = "center";
 
-    // Date input
-    const input = new TextComponent(contentEl);
+    // Date input wrapper for better layout (block, not flex)
+    const inputWrapper = contentEl.createDiv();
+    inputWrapper.style.width = "100%";
+    inputWrapper.style.maxWidth = "220px";
+    inputWrapper.style.marginBottom = "1.2em";
+
+    const input = new TextComponent(inputWrapper);
     input.inputEl.type = "date";
     input.inputEl.valueAsDate = new Date();
     input.inputEl.style.fontSize = "1em";
     input.inputEl.style.padding = "0.4em 0.6em";
     input.inputEl.style.borderRadius = "6px";
     input.inputEl.style.border = "1px solid var(--background-modifier-border)";
-    input.inputEl.style.marginBottom = "1.2em";
     input.inputEl.style.width = "100%";
-    input.inputEl.style.maxWidth = "220px";
     input.inputEl.style.boxSizing = "border-box";
+    input.inputEl.style.display = "block";
+    input.inputEl.style.margin = "0 auto";
 
     // Create button
     const button = new ButtonComponent(contentEl);

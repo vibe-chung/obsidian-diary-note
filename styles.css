@@ -1,3 +1,50 @@
+/* Prettify the date picker input in the modal and prevent icon/text overlap */
+
+/* Target the modal date input specifically */
+.dated-note-modal input[type="date"] {
+	font-size: 1em;
+	padding: 0.4em 0.6em;
+	border-radius: 6px;
+	border: 1px solid var(--background-modifier-border);
+	width: 100%;
+	max-width: 220px;
+	box-sizing: border-box;
+	display: block;
+	margin: 0 auto 1.2em auto;
+	background-color: var(--background-primary);
+	color: var(--text-normal);
+	/* Remove default browser appearance for consistency */
+	-webkit-appearance: none;
+	-moz-appearance: none;
+	appearance: none;
+	position: relative;
+	z-index: 1;
+}
+
+/* Fix the calendar icon overlay for Webkit browsers */
+.dated-note-modal input[type="date"]::-webkit-calendar-picker-indicator {
+	z-index: 2;
+	opacity: 1;
+	background: none;
+	margin-right: 0.2em;
+}
+
+/* Optional: add extra padding to the left to avoid icon overlap */
+.dated-note-modal input[type="date"] {
+	padding-left: 2.2em;
+}
+
+/* Optional: style the modal container for consistency */
+.dated-note-modal {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	padding: 2em 1em;
+	min-width: 220px;
+	max-width: 90vw;
+	box-sizing: border-box;
+}
 /*
 
 This CSS file will be included with your plugin, and

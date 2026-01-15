@@ -67,14 +67,52 @@ class DatePromptModal extends Modal {
 
   onOpen() {
     const { contentEl } = this;
-    contentEl.createEl("h2", { text: "Pick a date" });
+    contentEl.empty();
 
+    // Modal container styling
+    contentEl.style.display = "flex";
+    contentEl.style.flexDirection = "column";
+    contentEl.style.alignItems = "center";
+    contentEl.style.justifyContent = "center";
+    contentEl.style.padding = "2em 1em";
+    contentEl.style.minWidth = "220px";
+    contentEl.style.maxWidth = "90vw";
+    contentEl.style.boxSizing = "border-box";
+
+    // Title
+    const title = contentEl.createEl("div", { text: "Pick a date" });
+    title.style.fontSize = "1.2em";
+    title.style.fontWeight = "bold";
+    title.style.marginBottom = "1.2em";
+    title.style.textAlign = "center";
+
+    // Date input
     const input = new TextComponent(contentEl);
-    input.inputEl.type = "date"; // uses native date picker on desktop + mobile
+    input.inputEl.type = "date";
     input.inputEl.valueAsDate = new Date();
+    input.inputEl.style.fontSize = "1em";
+    input.inputEl.style.padding = "0.4em 0.6em";
+    input.inputEl.style.borderRadius = "6px";
+    input.inputEl.style.border = "1px solid var(--background-modifier-border)";
+    input.inputEl.style.marginBottom = "1.2em";
+    input.inputEl.style.width = "100%";
+    input.inputEl.style.maxWidth = "220px";
+    input.inputEl.style.boxSizing = "border-box";
 
+    // Create button
     const button = new ButtonComponent(contentEl);
     button.setButtonText("Create");
+    button.buttonEl.style.width = "100%";
+    button.buttonEl.style.maxWidth = "220px";
+    button.buttonEl.style.padding = "0.6em 0";
+    button.buttonEl.style.fontSize = "1em";
+    button.buttonEl.style.borderRadius = "6px";
+    button.buttonEl.style.marginTop = "0.2em";
+    button.buttonEl.style.background = "var(--interactive-accent)";
+    button.buttonEl.style.color = "var(--text-on-accent)";
+    button.buttonEl.style.border = "none";
+    button.buttonEl.style.cursor = "pointer";
+
     button.onClick(() => {
       const value = input.inputEl.valueAsDate;
       this.onSubmit(value ?? null);

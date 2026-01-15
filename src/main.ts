@@ -13,6 +13,11 @@ export default class DatedNotePlugin extends Plugin {
       name: "Create dated note (pick date)",
       callback: () => this.openDatePicker()
     });
+
+    // Add ribbon icon to trigger pick-date command
+    this.addRibbonIcon("calendar-with-checkmark", "Create dated note (pick date)", () => {
+      this.openDatePicker();
+    });
   }
 
   private formatDate(date: Date): string {
@@ -24,12 +29,21 @@ export default class DatedNotePlugin extends Plugin {
   }
 
   private async createDatedNoteFor(date: Date) {
-    const filename = this.formatDate(date) + ".md";
-    const heading = "# " + this.formatDate(date) + "\n\n";
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const folderPath = `${year}/${year}-${month}`;
+    const filename = `${folderPath}/${this.formatDate(date)}.md`;
+    const noteContent = "";
+
+    // Ensure the folder exists
+    let folder = this.app.vault.getAbstractFileByPath(folderPath);
+    if (!folder) {
+      await this.app.vault.createFolder(folderPath);
+    }
 
     const existing = this.app.vault.getAbstractFileByPath(filename);
     if (!existing) {
-      const file = await this.app.vault.create(filename, heading);
+      const file = await this.app.vault.create(filename, noteContent);
       await this.app.workspace.getLeaf().openFile(file as TFile);
     } else {
       await this.app.workspace.getLeaf().openFile(existing as TFile);
